@@ -69,6 +69,7 @@
   const imageDialog = document.querySelector('#image-dialog');
   const dialogImage = document.querySelector('#lightbox-image');
   const dialogTitle = document.querySelector('#lightbox-title');
+  const dialogCaption = document.querySelector('#lightbox-caption');
   let lightboxTrigger = null;
   document.querySelectorAll('[data-lightbox]').forEach(anchor => {
     anchor.addEventListener('click', event => {
@@ -78,6 +79,7 @@
       dialogImage.src = anchor.href;
       dialogImage.alt = anchor.querySelector('img')?.alt || anchor.dataset.title;
       dialogTitle.textContent = anchor.dataset.title;
+      if (dialogCaption) dialogCaption.textContent = anchor.dataset.caption || 'צילום מסך מתוך העבודה המקורית.';
       imageDialog.showModal();
       document.documentElement.style.overflow = 'hidden';
       imageDialog.querySelector('.lightbox-close').focus();

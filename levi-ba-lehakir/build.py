@@ -11,6 +11,7 @@ COPY = json.loads((ROOT / 'content/site-copy.json').read_text())
 BIO = json.loads((ROOT / 'content/biography.json').read_text())
 IDEAS = json.loads((ROOT / 'content/business-questions.json').read_text())
 OFFERS = json.loads((ROOT / 'content/offers.json').read_text())
+FACEBOOK = json.loads((ROOT / 'content/facebook-designs.json').read_text())
 BRAND = COPY['brand']
 PHONE = '972523898467'
 EMAIL = 'amitai3386@gmail.com'
@@ -67,10 +68,12 @@ def shell(route, title, description, body, body_class=''):
         nav.append(f'<a href="{base}{r}" {current}>{e(label)}</a>')
     nav=''.join(nav)
     footer_nav = ''.join(link(base, r, label, '') for r,label in NAV[1:])
+    robots = '<meta name="robots" content="noindex,follow">' if route == 'materials/' else ''
     return f'''<!doctype html>
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | לוי בא להכיר</title><meta name="description" content="{e(description)}">
+{robots}
 <meta name="theme-color" content="#101638"><meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:title" content="{e(title)} | לוי בא להכיר"><meta property="og:description" content="{e(description)}">
 <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,7 +83,7 @@ def shell(route, title, description, body, body_class=''):
 <header class="site-header"><div class="wrap header-inner"><a class="wordmark" href="{base}" aria-label="לוי בא להכיר — בית"><span class="wordmark-main">לוי</span><span class="wordmark-rest">בא<br>להכיר<span class="brand-dot">.</span></span></a><nav class="desktop-nav" aria-label="ניווט ראשי">{nav}</nav><div class="header-actions">{cta('בואו נכיר', cls='button button-pink header-cta')}<button class="menu-button" aria-controls="mobile-menu" aria-expanded="false"><span>תפריט</span><span class="menu-icon" aria-hidden="true"></span></button></div></div><nav class="mobile-menu" id="mobile-menu" aria-label="ניווט בטלפון" hidden>{nav}{cta('בואו נדבר על העסק')}</nav></header>
 <main id="main">{body}</main>
 <footer class="site-footer"><div class="wrap footer-top"><div><a class="footer-brand" href="{base}">לוי בא להכיר<span>.</span></a><p>{e(BRAND['tagline'])}</p></div><nav aria-label="ניווט תחתון">{footer_nav}</nav></div><div class="wrap footer-bottom"><div class="footer-contact"><a href="tel:+{PHONE}"><bdi>052-389-8467</bdi></a><a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a></div><button class="motion-toggle" type="button" aria-pressed="false"><span class="motion-icon" aria-hidden="true">Ⅱ</span><span class="motion-label">עצירת תנועה</span></button></div><div class="wrap footer-credit">אמיתי לוי — יוצר ומגיש תוכן לעסקים.</div></footer>
-<dialog class="lightbox" id="image-dialog" aria-labelledby="lightbox-title"><div class="lightbox-toolbar"><h2 id="lightbox-title">צילום מהעבודה</h2><button type="button" class="lightbox-close" aria-label="סגירת צילום המסך">סגירה <span aria-hidden="true">×</span></button></div><img id="lightbox-image" alt=""><p>צילום מסך מתוך העבודה המקורית.</p></dialog></body></html>'''
+<dialog class="lightbox" id="image-dialog" aria-labelledby="lightbox-title"><div class="lightbox-toolbar"><h2 id="lightbox-title">צילום מהעבודה</h2><button type="button" class="lightbox-close" aria-label="סגירת התמונה">סגירה <span aria-hidden="true">×</span></button></div><img id="lightbox-image" alt=""><p id="lightbox-caption">צילום מסך מתוך העבודה המקורית.</p></dialog></body></html>'''
 
 def home():
     base='./'
@@ -178,15 +181,35 @@ def ideas():
 {close_band(base)}'''
     return shell('ideas/','רעיון לסרטון בעסק שלכם','שאלות, פתיחות ורעיונות לצילום במספרה, בית קפה, מוסך, חנות, מאפייה ונגרייה.',body,'inner-page ideas-page')
 
+def materials():
+    base='../'
+    website_pages=[('', 'האתר המעודכן'), ('about/', 'הסיפור של אמיתי'), ('stories/', 'הסיפורים מהשטח'), ('stories/avdan/', 'קמפיין אב־דן'), ('work-together/', 'המסלולים והמחירים'), ('ideas/', 'רעיונות לעסקים')]
+    website_links=''.join(link(base,route,label,'material-site-link') for route,label in website_pages)
+    designs=sorted(FACEBOOK['designs'],key=lambda item:item['id'])
+    jumps=''.join(f'<a href="#design-{e(item["id"])}"><span>{e(item["id"])}</span>{e(item["name"])}</a>' for item in designs)
+    cards=[]
+    for item in designs:
+        cover=f'{base}{item["cover"]}'
+        profile=f'{base}{item["profile"]}'
+        cover_title=f'כיוון {item["id"]}: {item["name"]} — קאבר'
+        profile_title=f'כיוון {item["id"]}: {item["name"]} — תמונת פרופיל'
+        cover_filename=Path(item['cover']).name
+        profile_filename=Path(item['profile']).name
+        cards.append(f'''<article class="material-design" id="design-{e(item['id'])}"><div class="material-design-heading"><span class="design-number">{e(item['id'])}</span><div><span class="eyebrow">כיוון עיצוב לפייסבוק</span><h2>{e(item['name'])}</h2></div></div><a class="material-cover" href="{cover}" data-lightbox data-title="{e(cover_title)}" data-caption="קאבר לפייסבוק — {e(item['name'])}" aria-label="הגדלת הקאבר: {e(item['name'])}"><img src="{cover}" alt="{e(cover_title)}" loading="lazy" width="2034" height="773"><span>הגדלת הקאבר</span></a><div class="material-design-bottom"><div class="material-profile-group"><a class="material-profile" href="{profile}" data-lightbox data-title="{e(profile_title)}" data-caption="תמונת פרופיל לפייסבוק — {e(item['name'])}" aria-label="הגדלת תמונת הפרופיל: {e(item['name'])}"><img src="{profile}" alt="{e(profile_title)}" loading="lazy" width="1254" height="1254"></a><div><span class="eyebrow">התמונה המשלימה</span><h3>לוגו / פרופיל</h3><p>לחצו על התמונה להגדלה.</p></div></div><div class="material-downloads"><a class="button button-blue" href="{cover}" download="{e(cover_filename)}">הורדת הקאבר</a><a class="button button-navy" href="{profile}" download="{e(profile_filename)}">הורדת תמונת הפרופיל</a></div></div></article>''')
+    body=f'''<section class="inner-hero materials-hero"><div class="wrap"><a class="back-link" href="{base}">לוי בא להכיר / החומרים של אמיתי</a><span class="eyebrow">האתר, העיצובים והקבצים</span><h1>כל החומרים של<br><span class="pink-text">לוי בא להכיר</span></h1><p class="hero-lead">האתר המעודכן, כיווני העיצוב לפייסבוק וקובצי התמונות — במקום אחד, לבחירה ולהורדה.</p>{link(base,'','האתר המעודכן','button button-pink')}</div></section><section class="section material-sites"><div class="wrap">{heading('כל עמודי האתר','הקישורים שלכם.')}<nav class="material-site-links" aria-label="כל עמודי האתר">{website_links}</nav></div></section><section class="section materials-gallery" id="designs"><div class="wrap">{heading('קאבר + לוגו / תמונת פרופיל',f'{len(designs)} כיוונים.<br>הבחירה שלכם.','בכל כיוון מחכים קאבר ותמונת פרופיל תואמת. אפשר להגדיל את התמונות ולהוריד כל קובץ בנפרד.')}<nav class="material-jumps" aria-label="בחירת כיוון עיצוב">{jumps}</nav><div class="material-designs">{''.join(cards)}</div></div></section>'''
+    return shell('materials/','כל החומרים של לוי בא להכיר','עמודי האתר המעודכן וכיווני העיצוב לפייסבוק: קאברים ותמונות פרופיל להגדלה ולהורדה.',body,'inner-page materials-page')
+
 def build():
     DIST.mkdir(exist_ok=True)
     for name in ['styles.css','app.js']:
         shutil.copyfile(ROOT/'src'/name,DIST/name)
     (DIST/'assets').mkdir(exist_ok=True)
-    for asset in (ROOT/'src/assets').iterdir():
+    for asset in (ROOT/'src/assets').rglob('*'):
         if asset.is_file():
-            shutil.copyfile(asset,DIST/'assets'/asset.name)
-    pages={'':home,'about/':about,'stories/':stories,'stories/avdan/':avdan,'work-together/':work,'ideas/':ideas}
+            target=DIST/'assets'/asset.relative_to(ROOT/'src/assets')
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(asset,target)
+    pages={'':home,'about/':about,'stories/':stories,'stories/avdan/':avdan,'work-together/':work,'ideas/':ideas,'materials/':materials}
     for route,render in pages.items():
         directory=DIST/route
         directory.mkdir(parents=True,exist_ok=True)
